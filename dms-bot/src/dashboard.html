@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comment to DM</title>
+<style>
+:root{
+  --bg:#f6f7f6;--panel:#ffffff;--fg:#121614;--muted:#5d6863;--line:#e2e6e4;--soft:#eef1ef;
+  --accent:#16a34a;--accent-fg:#ffffff;--accent-soft:#dcf5e5;--warn:#b45309;--warn-soft:#fdf0dc;--bad:#c0262d;--bad-soft:#fbe3e4;
+  --info:#2563eb;--info-soft:#e1eafd;--radius:12px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0e0d;--panel:#131816;--fg:#e7ece9;--muted:#93a199;--line:#232b28;--soft:#1a201e;
+  --accent:#22c55e;--accent-fg:#06240f;--accent-soft:#12321f;--warn:#f0a43a;--warn-soft:#33260f;--bad:#f2676c;--bad-soft:#3a1517;
+  --info:#7aa2ff;--info-soft:#18223b;
+}}
+:root[data-theme="dark"]{
+  --bg:#0b0e0d;--panel:#131816;--fg:#e7ece9;--muted:#93a199;--line:#232b28;--soft:#1a201e;
+  --accent:#22c55e;--accent-fg:#06240f;--accent-soft:#12321f;--warn:#f0a43a;--warn-soft:#33260f;--bad:#f2676c;--bad-soft:#3a1517;
+  --info:#7aa2ff;--info-soft:#18223b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 80px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
+h2{font-size:15px;margin:0 0 12px;letter-spacing:.01em}
+.sub{color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+button.danger{color:var(--bad)}
+button.small{padding:4px 9px;font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.sent{background:var(--accent-soft);color:var(--accent)}
+.pill.skipped{background:var(--soft);color:var(--muted)}
+.pill.failed{background:var(--bad-soft);color:var(--bad)}
+.pill.queued,.pill.pending{background:var(--warn-soft);color:var(--warn)}
+.pill.dry{background:var(--warn-soft);color:var(--warn)}
+.pill.on{background:var(--accent-soft);color:var(--accent)}
+.pill.off{background:var(--soft);color:var(--muted)}
+.pill.wait{background:var(--info-soft);color:var(--info)}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.meter .top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.meter .val{font-size:20px;font-weight:650;margin:2px 0 6px;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--soft);border-radius:4px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.bar.warn>i{background:var(--warn)}.bar.bad>i{background:var(--bad)}
+.autos{display:grid;gap:12px}
+.auto{border:1px solid var(--line);border-radius:10px;padding:14px}
+.auto .head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.auto .name{font-weight:650;font-size:15px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{background:var(--soft);border-radius:6px;padding:1px 8px;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.funnel{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.step{background:var(--soft);border-radius:8px;padding:8px 10px;position:relative;overflow:hidden}
+.step .n{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
+.step .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.step .p{font-size:11px;color:var(--muted)}
+.step>i{position:absolute;left:0;bottom:0;height:3px;background:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.t{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+.kv{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:8px 12px;align-items:center}
+.kv code{background:var(--soft);padding:5px 8px;border-radius:6px;font-size:12px;word-break:break-all;display:inline-block}
+.muted{color:var(--muted)}
+.empty{color:var(--muted);padding:20px;text-align:center}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--fg);padding:0;width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg-head,.dlg-foot{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dlg-head{border-bottom:1px solid var(--line)}.dlg-foot{border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--panel)}
+.dlg-body{padding:6px 18px 18px;overflow:auto}
+fieldset{border:0;border-top:1px solid var(--line);padding:14px 0 4px;margin:0}
+fieldset:first-child{border-top:0}
+legend{font-weight:650;padding:0 0 4px;float:left;width:100%}
+legend+*{clear:both}
+a{color:var(--accent)}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=url],input[type=number],textarea,select{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{min-height:64px;resize:vertical}
+.toggle{display:flex;align-items:center;gap:8px;color:var(--fg);font-size:14px;margin:8px 0 0;cursor:pointer}
+.toggle input{width:16px;height:16px;accent-color:var(--accent)}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.count{float:right;font-size:11px;color:var(--muted)}.count.over{color:var(--bad);font-weight:700}
+.linkrow{display:grid;grid-template-columns:1fr 2fr auto;gap:6px;margin-top:6px}
+.err{background:var(--bad-soft);color:var(--bad);border-radius:8px;padding:8px 10px;margin-top:12px;display:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0}.seg button.sel{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media (max-width:640px){.funnel{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.step{padding:6px}.step .n{font-size:15px}.step .l{font-size:9px}.kv{grid-template-columns:1fr}.linkrow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Comment → DM</h1>
+      <div class="sub" id="acct">Loading…</div>
+    </div>
+    <div class="row">
+      <span id="drybadge"></span>
+      <button id="runcron" title="Run the 5-minute job now">Run cron now</button>
+      <button class="primary" id="newauto">New automation</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>Free plan usage today</h2>
+    <div class="meters" id="meters"></div>
+    <div class="hint" id="usagehint"></div>
+  </section>
+
+  <section class="card">
+    <h2>Automations</h2>
+    <div class="autos" id="autos"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0">Recent activity</h2>
+      <select id="actfilter" style="width:auto"><option value="">All automations</option></select>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>When</th><th>Who</th><th>Comment / DM</th><th>Automation</th><th>Result</th><th>What happened</th></tr></thead>
+      <tbody id="activity"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="card">
+    <h2>Setup</h2>
+    <div class="kv" id="setup"></div>
+  </section>
+</div>
+
+<dialog id="dlg">
+  <form id="form" method="dialog">
+    <div class="dlg-head"><strong id="dlgtitle">New automation</strong><button type="button" class="small" data-close>Close</button></div>
+    <div class="dlg-body">
+      <fieldset>
+        <legend>Trigger</legend>
+        <label for="f_name">Name</label><input type="text" id="f_name" placeholder="Free guide reel">
+        <label>Watch</label>
+        <div class="seg" id="f_mode"><button type="button" data-mode="next_post">Next post</button><button type="button" data-mode="post">A post that's already up</button></div>
+        <div id="postpick" style="display:none">
+          <label for="f_media">Post</label>
+          <select id="f_media"><option value="">Loading your posts…</option></select>
+          <label for="f_media_id">…or paste a post URL or media ID</label><input type="text" id="f_media_id" placeholder="https://www.instagram.com/reel/…">
+        </div>
+        <div class="hint" id="modehint"></div>
+        <label for="f_keywords">Keywords (comma-separated; leave empty for any comment)</label><input type="text" id="f_keywords" placeholder="guide, free guide">
+        <label class="toggle"><input type="checkbox" id="f_dm_trigger"> Also trigger when someone DMs me the keyword</label>
+        <label class="toggle"><input type="checkbox" id="f_enabled"> Switched on</label>
+      </fieldset>
+      <fieldset>
+        <legend>Public reply</legend>
+        <label class="toggle"><input type="checkbox" id="f_reply_enabled"> Reply under their comment</label>
+        <label for="f_replies">Reply lines — one per line, one is picked at random</label><textarea id="f_replies"></textarea>
+      </fieldset>
+      <fieldset>
+        <legend>Opening DM</legend>
+        <label class="toggle"><input type="checkbox" id="f_opening_enabled"> Send a short message with a button first (opens the 24-hour window)</label>
+        <div id="openingbox">
+          <label for="f_opening_text">Message</label><textarea id="f_opening_text"></textarea>
+          <label for="f_opening_button">Button <span class="count" data-for="f_opening_button"></span></label><input type="text" id="f_opening_button">
+        </div>
+        <div class="hint" id="directhint" style="display:none">Off: the link DM is the private reply itself. Follow check and nudge are skipped.</div>
+      </fieldset>
+      <fieldset id="followset">
+        <legend>Follow check</legend>
+        <label class="toggle"><input type="checkbox" id="f_follow_check"> Ask them to follow me before sending the link</label>
+        <div id="followbox">
+          <label for="f_follow_text">Message</label><textarea id="f_follow_text"></textarea>
+          <label for="f_follow_button">Button <span class="count" data-for="f_follow_button"></span></label><input type="text" id="f_follow_button">
+          <div class="hint">Asked at most twice; on the second tap the link is sent anyway.</div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Link DM</legend>
+        <label for="f_link_text">Message</label><textarea id="f_link_text"></textarea>
+        <label>Link buttons (1–3, button text up to 20 characters)</label>
+        <div id="links"></div>
+        <button type="button" class="small" id="addlink" style="margin-top:6px">Add link</button>
+      </fieldset>
+      <fieldset id="nudgeset">
+        <legend>Nudge</legend>
+        <label for="f_nudge_minutes">Minutes after the link, if no link was opened (0 = off)</label><input type="number" id="f_nudge_minutes" min="0" max="1428">
+        <label for="f_nudge_text">Message</label><textarea id="f_nudge_text"></textarea>
+      </fieldset>
+      <div class="err" id="formerr"></div>
+    </div>
+    <div class="dlg-foot"><span class="muted" id="dlgid"></span><div class="row"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Save</button></div></div>
+  </form>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const fmt = (n) => Number(n || 0).toLocaleString();
+let state = { automations: [], defaults: {}, setup: {}, editing: null, mode: "next_post", media: null };
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", ...(opts.headers || {}) } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2200); }
+function ago(ms) {
+  if (!ms) return "";
+  const d = (Date.now() - ms) / 1000;
+  if (d < 60) return "just now";
+  if (d < 3600) return Math.floor(d / 60) + "m ago";
+  if (d < 86400) return Math.floor(d / 3600) + "h ago";
+  return new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+function pct(a, b) { return b ? Math.round((a / b) * 100) : 0; }
+
+function meter(label, used, limit, unit = "", note = "") {
+  const p = limit ? Math.min(100, (used / limit) * 100) : 0;
+  const cls = p >= 90 ? "bad" : p >= 70 ? "warn" : "";
+  return `<div class="meter"><div class="top"><span>${esc(label)}</span><span>${p.toFixed(p < 1 && p > 0 ? 2 : 0)}%</span></div>
+    <div class="val">${used === null ? "—" : esc(typeof used === "number" ? (unit === "ms" ? used.toFixed(2) : fmt(used)) : used)}<span class="muted" style="font-size:12px;font-weight:400"> / ${fmt(limit)}${unit ? " " + unit : ""}</span></div>
+    <div class="bar ${cls}"><i style="width:${p}%"></i></div>${note ? `<div class="hint">${esc(note)}</div>` : ""}</div>`;
+}
+
+async function loadUsage() {
+  const u = await api("/api/dms/usage");
+  const a = u.analytics || {};
+  const req = a.configured ? a.requests : u.today.requests;
+  const writes = a.configured && a.d1_rows_written !== undefined ? a.d1_rows_written : u.today.d1_writes;
+  $("#meters").innerHTML =
+    meter("Worker requests", req, u.limits.requests, "", a.configured ? "From Cloudflare analytics" : "Counted by the bot") +
+    meter("D1 rows written", writes, u.limits.d1_writes, "", a.configured && a.d1_rows_written !== undefined ? "From Cloudflare analytics" : "Counted by the bot") +
+    (a.configured && a.cpu_p99_ms !== null && a.cpu_p99_ms !== undefined
+      ? meter("CPU per request (p99)", a.cpu_p99_ms, u.limits.cpu_ms, "ms", `Median ${Number(a.cpu_p50_ms || 0).toFixed(2)} ms`)
+      : `<div class="meter"><div class="top"><span>CPU per request</span><span></span></div><div class="val">—<span class="muted" style="font-size:12px;font-weight:400"> / 10 ms</span></div><div class="bar"><i style="width:0"></i></div><div class="hint">Add the optional CF_API_TOKEN to see real CPU time (README, step 7).</div></div>`) +
+    meter("Private replies this hour", u.private_replies_this_hour, u.limits.private_replies_per_hour, "", "Over the limit is queued, never dropped");
+  $("#usagehint").textContent = `${u.resets}. Instagram API calls today: ${fmt(u.today.ig_calls)}.` + (a.error ? ` Cloudflare analytics: ${a.error}` : "");
+}
+
+function postLabel(a) {
+  if (a.media_id) {
+    const cap = (a.media_caption || "").split("\n")[0].slice(0, 60);
+    return (a.media_permalink ? `<a href="${esc(a.media_permalink)}" target="_blank" rel="noopener">` : "") + esc(cap || "Post " + a.media_id) + (a.media_permalink ? "</a>" : "");
+  }
+  return `<span class="pill wait">Waiting for your next post${a.keywords.length ? " mentioning “" + esc(a.keywords[0]) + "”" : ""}</span>`;
+}
+
+function renderAutos() {
+  const list = state.automations;
+  const sel = $("#actfilter"), cur = sel.value;
+  sel.innerHTML = `<option value="">All automations</option>` + list.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");
+  sel.value = cur;
+  if (!list.length) { $("#autos").innerHTML = `<div class="empty">No automations yet. Create one with “New automation”, or ask Claude to run <code>npm run dms:next</code>.</div>`; return; }
+  $("#autos").innerHTML = list.map((a) => {
+    const f = a.funnel, top = Math.max(f.comments, 1);
+    const steps = [["Comments", f.comments], ["DMs", f.dms], ["Taps", f.taps], ["Links", f.links], ["Clicks", f.clicks]];
+    const flags = [
+      a.opening_enabled ? "Opening DM" : "Direct link",
+      a.follow_check && a.opening_enabled ? "Follow check" : null,
+      a.reply_enabled ? "Public reply" : "No public reply",
+      a.nudge_minutes > 0 && a.opening_enabled ? `Nudge ${a.nudge_minutes}m` : null,
+      a.dm_trigger && a.keywords.length ? "DM keyword" : null,
+    ].filter(Boolean);
+    return `<div class="auto">
+      <div class="head">
+        <div style="min-width:0">
+          <div class="row"><span class="name">${esc(a.name)}</span><span class="pill ${a.enabled ? "on" : "off"}">${a.enabled ? "On" : "Paused"}</span></div>
+          <div class="sub" style="margin-top:2px">${postLabel(a)}</div>
+          <div class="chips">${a.keywords.length ? a.keywords.map((k) => `<span class="chip">${esc(k)}</span>`).join("") : `<span class="chip">any comment</span>`}
+            ${flags.map((x) => `<span class="pill off">${esc(x)}</span>`).join("")}</div>
+        </div>
+        <div class="row">
+          <button class="small" data-act="toggle" data-id="${esc(a.id)}">${a.enabled ? "Pause" : "Switch on"}</button>
+          <button class="small" data-act="edit" data-id="${esc(a.id)}">Edit</button>
+          <button class="small danger" data-act="delete" data-id="${esc(a.id)}">Delete</button>
+        </div>
+      </div>
+      <div class="funnel">${steps.map(([l, n], i) => `<div class="step"><div class="n">${fmt(n)}</div><div class="l">${l}</div><div class="p">${i ? pct(n, steps[i - 1][1]) + "% of prev" : "&nbsp;"}</div><i style="width:${pct(n, top)}%"></i></div>`).join("")}</div>
+      <div class="hint">${f.dm_triggers ? fmt(f.dm_triggers) + " triggered by DM · " : ""}${f.queued ? fmt(f.queued) + " queued · " : ""}${f.failed ? fmt(f.failed) + " failed · " : ""}id ${esc(a.id)}</div>
+    </div>`;
+  }).join("");
+}
+
+async function loadAutos() {
+  const j = await api("/api/dms/automations");
+  state.automations = j.automations; state.defaults = j.defaults;
+  renderAutos();
+}
+
+async function loadActivity() {
+  const id = $("#actfilter").value;
+  const j = await api("/api/dms/activity?limit=100" + (id ? "&automation=" + encodeURIComponent(id) : ""));
+  const rows = j.activity;
+  $("#activity").innerHTML = rows.length ? rows.map((r) => `<tr>
+      <td class="t" title="${esc(new Date(r.created_at).toLocaleString())}">${esc(ago(r.created_at))}</td>
+      <td>${esc(r.username ? "@" + r.username : r.ig_user_id || "—")}</td>
+      <td>${r.source === "dm" ? `<span class="pill off">DM</span> ` : ""}${esc((r.text || "").slice(0, 120))}</td>
+      <td>${esc(r.automation_name || "(deleted)")}</td>
+      <td><span class="pill ${esc(r.status)}">${esc(r.status)}</span>${r.clicked_at ? ` <span class="pill sent">clicked</span>` : ""}</td>
+      <td>${esc(r.reason || "")}${r.reply_status === "sent" ? `<div class="hint">Replied: “${esc(r.reply_text)}”</div>` : r.reply_status === "failed" ? `<div class="hint">Public reply failed: ${esc(r.reply_text)}</div>` : ""}</td>
+    </tr>`).join("") : `<tr><td colspan="6" class="empty">Nothing yet. Comments on watched posts will show up here.</td></tr>`;
+}
+
+async function loadSetup() {
+  const s = await api("/api/dms/setup");
+  state.setup = s;
+  $("#acct").textContent = s.account ? "@" + s.account.username : s.secrets.IG_TOKEN ? "Instagram account not reachable — check IG_TOKEN" : "Instagram not connected yet";
+  $("#drybadge").innerHTML = s.dry_run ? `<span class="pill dry">DRY RUN — nothing is sent</span>` : "";
+  const copy = (v) => v ? `<code>${esc(v)}</code> <button class="small" data-copy="${esc(v)}">Copy</button>` : `<span class="muted">—</span>`;
+  const ok = (b, yes, no) => `<span class="pill ${b ? "sent" : "failed"}">${b ? yes : no}</span>`;
+  const tr = s.token_refresh;
+  $("#setup").innerHTML = `
+    <div>Callback URL</div><div>${copy(s.webhook_url)}</div>
+    <div>Verify token</div><div>${s.verify_token ? copy(s.verify_token) : ok(false, "", "Set APP_SECRET first")}</div>
+    <div>Webhook fields</div><div><code>comments</code> <code>messages</code> <code>messaging_postbacks</code></div>
+    <div>Privacy policy URL</div><div>${copy(s.privacy_url)}</div>
+    <div>Data deletion URL</div><div>${copy(s.data_deletion_url)}<div class="hint">Or use the callback: ${esc(s.data_deletion_callback)}</div></div>
+    <div>Secrets</div><div class="row">${ok(s.secrets.IG_TOKEN, "IG_TOKEN set", "IG_TOKEN missing")} ${ok(s.secrets.APP_SECRET, "APP_SECRET set", "APP_SECRET missing")} ${ok(s.secrets.DASHBOARD_PASSWORD, "Password set", "Password missing")} <span class="pill ${s.secrets.CF_API_TOKEN ? "sent" : "off"}">${s.secrets.CF_API_TOKEN ? "Analytics token set" : "Analytics token (optional)"}</span></div>
+    <div>Token refresh</div><div>${tr ? (tr.ok ? `Refreshed ${esc(ago(tr.at))} · valid until ${esc(new Date(tr.expires_at).toLocaleDateString())}` : `Last refresh attempt ${esc(ago(tr.at))} didn't work (a new token can only be refreshed once it is 24h old)`) : `<span class="muted">Not refreshed yet — the cron refreshes the 60-day token weekly</span>`}</div>
+    <div>Last cron run</div><div>${s.last_cron ? esc(ago(s.last_cron.at)) + " · " + Object.entries(s.last_cron.report).map(([k, v]) => esc(k + ": " + v)).join(" · ") : `<span class="muted">Not yet</span>`}</div>`;
+}
+
+async function refresh() {
+  await Promise.all([loadSetup(), loadUsage(), loadAutos(), loadActivity()].map((p) => p.catch((e) => toast(e.message))));
+}
+
+// ---------- editor ----------
+const fields = ["name", "keywords", "dm_trigger", "enabled", "reply_enabled", "replies", "opening_enabled", "opening_text", "opening_button", "follow_check", "follow_text", "follow_button", "link_text", "nudge_minutes", "nudge_text"];
+function setMode(m) {
+  state.mode = m;
+  document.querySelectorAll("#f_mode button").forEach((b) => b.classList.toggle("sel", b.dataset.mode === m));
+  $("#postpick").style.display = m === "post" ? "" : "none";
+  $("#modehint").textContent = m === "next_post"
+    ? "Connects itself to the first post you publish after saving whose caption mentions a keyword (any post if there are no keywords). Trial reels connect on their first keyword comment."
+    : "Only comments made after you switch this on are answered.";
+  if (m === "post" && !state.media) loadMedia();
+}
+async function loadMedia() {
+  try {
+    const j = await api("/api/dms/media");
+    state.media = j.media;
+    $("#f_media").innerHTML = `<option value="">Choose a post…</option>` + j.media.map((m) => `<option value="${esc(m.id)}">${esc((m.timestamp || "").slice(0, 10))} · ${esc((m.caption || m.media_product_type || m.id).split("\n")[0].slice(0, 70))}${m.watched_by.length ? " (watched: " + esc(m.watched_by.join(", ")) + ")" : ""}</option>`).join("");
+    if (state.editing?.media_id) $("#f_media").value = state.editing.media_id;
+  } catch (e) { $("#f_media").innerHTML = `<option value="">${esc(e.message)}</option>`; }
+}
+function linkRow(l = { title: "", url: "" }) {
+  const d = document.createElement("div"); d.className = "linkrow";
+  d.innerHTML = `<input type="text" class="lt" placeholder="Button text" maxlength="40" value="${esc(l.title)}"><input type="url" class="lu" placeholder="https://…" value="${esc(l.url)}"><button type="button" class="small danger">Remove</button>`;
+  d.querySelector("button").onclick = () => { d.remove(); syncLinks(); };
+  d.querySelector(".lt").oninput = counters;
+  $("#links").appendChild(d); syncLinks();
+}
+function syncLinks() { $("#addlink").style.display = $("#links").children.length >= 3 ? "none" : ""; counters(); }
+function counters() {
+  document.querySelectorAll(".count").forEach((c) => { const n = [...$("#" + c.dataset.for).value].length; c.textContent = n + "/20"; c.classList.toggle("over", n > 20); });
+  document.querySelectorAll(".lt").forEach((i) => i.style.borderColor = [...i.value].length > 20 ? "var(--bad)" : "");
+}
+function syncToggles() {
+  const op = $("#f_opening_enabled").checked;
+  $("#openingbox").style.display = op ? "" : "none";
+  $("#directhint").style.display = op ? "none" : "";
+  $("#followset").style.opacity = op ? 1 : .45; $("#nudgeset").style.opacity = op ? 1 : .45;
+  $("#followbox").style.display = $("#f_follow_check").checked ? "" : "none";
+  $("#f_replies").disabled = !$("#f_reply_enabled").checked;
+}
+function openEditor(a) {
+  state.editing = a || null;
+  const d = state.defaults;
+  const v = a || { name: "", keywords: [], dm_trigger: true, enabled: true, reply_enabled: true, replies: d.replies, opening_enabled: true, opening_text: d.opening_text, opening_button: d.opening_button, follow_check: false, follow_text: d.follow_text, follow_button: d.follow_button, link_text: d.link_text, links: [{ title: "", url: "" }], nudge_minutes: d.nudge_minutes, nudge_text: d.nudge_text, mode: "next_post" };
+  $("#dlgtitle").textContent = a ? "Edit automation" : "New automation";
+  $("#dlgid").textContent = a ? a.id : "";
+  for (const f of fields) {
+    const el = $("#f_" + f); const val = v[f];
+    if (el.type === "checkbox") el.checked = !!val;
+    else if (f === "keywords") el.value = (val || []).join(", ");
+    else if (f === "replies") el.value = (val || []).join("\n");
+    else el.value = val ?? "";
+  }
+  $("#links").innerHTML = ""; (v.links.length ? v.links : [{ title: "", url: "" }]).forEach(linkRow);
+  $("#f_media_id").value = "";
+  setMode(v.mode || "next_post");
+  if (a?.media_id) { $("#f_media").value = a.media_id; if (!$("#f_media").value) $("#f_media_id").value = a.media_id; }
+  $("#formerr").style.display = "none";
+  syncToggles(); counters();
+  $("#dlg").showModal();
+}
+async function save(e) {
+  e.preventDefault();
+  const body = {};
+  for (const f of fields) {
+    const el = $("#f_" + f);
+    body[f] = el.type === "checkbox" ? el.checked : f === "nudge_minutes" ? Number(el.value || 0) : f === "keywords" ? el.value : f === "replies" ? el.value.split("\n").map((s) => s.trim()).filter(Boolean) : el.value;
+  }
+  body.links = [...document.querySelectorAll(".linkrow")].map((r) => ({ title: r.querySelector(".lt").value.trim(), url: r.querySelector(".lu").value.trim() })).filter((l) => l.title || l.url);
+  body.mode = state.mode;
+  if (state.mode === "post") {
+    const typed = $("#f_media_id").value.trim(), chosen = $("#f_media").value;
+    if (typed) body.post = typed;
+    else if (chosen) { const m = (state.media || []).find((x) => x.id === chosen); body.media_id = chosen; body.media_caption = m?.caption?.slice(0, 300) ?? null; body.media_permalink = m?.permalink ?? null; }
+  }
+  try {
+    if (state.editing) await api("/api/dms/automations/" + state.editing.id, { method: "PUT", body: JSON.stringify(body) });
+    else await api("/api/dms/automations", { method: "POST", body: JSON.stringify(body) });
+    $("#dlg").close(); toast("Saved"); refresh();
+  } catch (err) { const el = $("#formerr"); el.textContent = err.message; el.style.display = "block"; }
+}
+
+document.addEventListener("click", async (e) => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.close !== undefined) { $("#dlg").close(); return; }
+  if (t.dataset.copy) { navigator.clipboard.writeText(t.dataset.copy).then(() => toast("Copied")); return; }
+  if (t.dataset.mode) { setMode(t.dataset.mode); return; }
+  const a = state.automations.find((x) => x.id === t.dataset.id);
+  if (t.dataset.act === "edit") openEditor(a);
+  if (t.dataset.act === "toggle") { await api("/api/dms/automations/" + a.id, { method: "PUT", body: JSON.stringify({ enabled: !a.enabled }) }).catch((er) => toast(er.message)); refresh(); }
+  if (t.dataset.act === "delete" && confirm(`Delete “${a.name}”? Its history stays in the activity log.`)) { await api("/api/dms/automations/" + a.id, { method: "DELETE" }); toast("Deleted"); refresh(); }
+});
+$("#newauto").onclick = () => openEditor(null);
+$("#addlink").onclick = () => linkRow();
+$("#form").addEventListener("submit", save);
+["#f_opening_enabled", "#f_follow_check", "#f_reply_enabled"].forEach((s) => $(s).addEventListener("change", syncToggles));
+["#f_opening_button", "#f_follow_button"].forEach((s) => $(s).addEventListener("input", counters));
+$("#actfilter").onchange = () => loadActivity().catch((e) => toast(e.message));
+$("#runcron").onclick = async () => { try { const j = await api("/api/dms/cron", { method: "POST" }); toast("Cron: " + Object.values(j.report).join(", ")); refresh(); } catch (e) { toast(e.message); } };
+refresh();
+setInterval(() => { if (document.visibilityState === "visible" && !$("#dlg").open) refresh(); }, 60000);
+</script>
+</body>
+</html>

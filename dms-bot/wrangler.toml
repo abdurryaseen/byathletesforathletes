@@ -1,0 +1,32 @@
+name = "ig-dms"
+main = "src/index.ts"
+compatibility_date = "2025-10-01"
+# Workers Free plan only. Nothing here needs a paid plan or a card on file.
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ig-dms"
+# Replace with the id printed by: npx wrangler d1 create ig-dms
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+[vars]
+DMS_DRY_RUN = "0"
+GRAPH_VERSION = "v24.0"
+PRIVATE_REPLY_HOURLY_LIMIT = "750"
+OWNER_NAME = "By Athletes For Athletes"
+# Shown on the privacy & data-deletion pages (an email address or URL). Leave empty to say "DM us on Instagram".
+OWNER_CONTACT = ""
+# Your worker's public URL, e.g. https://ig-dms.<you>.workers.dev — used for tracked links sent by the cron.
+PUBLIC_URL = ""
+# Optional, for the exact CPU/request gauges (README step 7). Not secret.
+CF_ACCOUNT_ID = ""
+CF_D1_DATABASE_ID = ""

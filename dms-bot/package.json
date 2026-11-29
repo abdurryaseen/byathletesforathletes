@@ -1,0 +1,24 @@
+{
+  "name": "ig-dms-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:dry": "wrangler dev --var DMS_DRY_RUN:1",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply ig-dms --local",
+    "db:migrate:remote": "wrangler d1 migrations apply ig-dms --remote",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts",
+    "simulate": "node scripts/simulate.mjs",
+    "dms:next": "node scripts/dms.mjs"
+  },
+  "dependencies": {
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.169.1"
+  }
+}
