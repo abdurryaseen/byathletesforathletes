@@ -3,6 +3,8 @@ account_id = "403c676f4a9980d25945ea56a827f50a" # By Athletes For Athletes LLC
 main = "src/index.ts"
 workers_dev = true
 preview_urls = false
+# Keep variables added in the Cloudflare dashboard when deploying from the command line.
+keep_vars = true
 compatibility_date = "2025-10-01"
 # Workers Free plan only. Nothing here needs a paid plan or a card on file.
 
