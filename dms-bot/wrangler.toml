@@ -25,7 +25,7 @@ fallthrough = true
 DMS_DRY_RUN = "0"
 GRAPH_VERSION = "v24.0"
 PRIVATE_REPLY_HOURLY_LIMIT = "750"
-OWNER_NAME = "By Athletes For Athletes"
+OWNER_NAME = "Abdur Ryaseen"
 # Shown on the privacy & data-deletion pages (an email address or URL). Leave empty to say "DM us on Instagram".
 OWNER_CONTACT = ""
 # Your worker's public URL, e.g. https://ig-dms.<you>.workers.dev — used for tracked links sent by the cron.
