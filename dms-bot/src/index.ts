@@ -1,7 +1,7 @@
 import { Hono, type Context, type Next } from "hono";
 import type { Env } from "./env";
 import { Ctx } from "./ctx";
-import { IG } from "./ig";
+import { IG, fingerprint } from "./ig";
 import { verifyMetaSignature, verifyLink, verifyToken, safeEqual, hmac, b64url, fromB64url, randomId } from "./crypto";
 import { routeWebhook } from "./webhook";
 import { recordClick } from "./flow";
@@ -225,6 +225,8 @@ app.get("/api/dms/setup", async (c) => {
   const lastCron = JSON.parse((await ctx.kvGet("last_cron")) || "null");
   if ((await ctx.kvGet("origin")) !== origin) await ctx.kvSet("origin", origin); // the cron needs it for tracked links
   return c.json({
+    api: ig.unified ? "Instagram API with Unified Login (graph.facebook.com)" : "Instagram API with Instagram Login (graph.instagram.com)",
+    webhook_subscription: JSON.parse((await ctx.kvGet("webhook_sub")) || "null"),
     dry_run: ctx.dry,
     webhook_url: `${origin}/api/dms/webhook`,
     verify_token: c.env.APP_SECRET ? c.env.VERIFY_TOKEN || (await verifyToken(c.env.APP_SECRET)) : null,
@@ -246,6 +248,16 @@ app.get("/api/dms/media", async (c) => {
   const watched = await c.get("ctx").all<{ media_id: string; name: string }>("SELECT media_id, name FROM automations WHERE media_id IS NOT NULL");
   return c.json({ media: media.map((m) => ({ ...m, watched_by: watched.filter((w) => w.media_id === m.id).map((w) => w.name) })) });
 });
+
+app.post("/api/dms/subscribe", async (c) => {
+  const ctx = c.get("ctx");
+  const r = await new IG(ctx).subscribeWebhooks();
+  await ctx.kvSet("webhook_sub", JSON.stringify({ from: c.env.IG_TOKEN ? await fingerprint(c.env.IG_TOKEN) : "", ok: r.ok, at: ctx.now(), error: r.error?.message }));
+  return c.json({ ok: r.ok, error: r.error?.message }, r.ok ? 200 : 502);
+});
+
+/** Redirect URL for Meta's login configuration. Nothing is exchanged here; the token comes from the dashboard. */
+app.get("/auth/callback", (c) => c.html("<!doctype html><meta name=viewport content='width=device-width'><body style='font:16px system-ui;padding:24px'><h1>Connected</h1><p>You can close this window.</p></body>"));
 
 app.post("/api/dms/cron", async (c) => {
   const ctx = c.get("ctx");

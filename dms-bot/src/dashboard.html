@@ -324,7 +324,9 @@ async function loadSetup() {
     <div>Privacy policy URL</div><div>${copy(s.privacy_url)}</div>
     <div>Data deletion URL</div><div>${copy(s.data_deletion_url)}<div class="hint">Or use the callback: ${esc(s.data_deletion_callback)}</div></div>
     <div>Secrets</div><div class="row">${ok(s.secrets.IG_TOKEN, "IG_TOKEN set", "IG_TOKEN missing")} ${ok(s.secrets.APP_SECRET, "APP_SECRET set", "APP_SECRET missing")} ${ok(s.secrets.DASHBOARD_PASSWORD, "Password set", "Password missing")} <span class="pill ${s.secrets.CF_API_TOKEN ? "sent" : "off"}">${s.secrets.CF_API_TOKEN ? "Analytics token set" : "Analytics token (optional)"}</span></div>
-    <div>Token refresh</div><div>${tr ? (tr.ok ? `Refreshed ${esc(ago(tr.at))} · valid until ${esc(new Date(tr.expires_at).toLocaleDateString())}` : `Last refresh attempt ${esc(ago(tr.at))} didn't work (a new token can only be refreshed once it is 24h old)`) : `<span class="muted">Not refreshed yet — the cron refreshes the 60-day token weekly</span>`}</div>
+    <div>Instagram API</div><div>${esc(s.api || "")}</div>
+    <div>Webhook delivery</div><div>${s.webhook_subscription ? (s.webhook_subscription.ok ? `<span class="pill sent">Account subscribed</span>` : `<span class="pill failed">Not subscribed</span> <span class="hint">${esc(s.webhook_subscription.error || "")}</span>`) : `<span class="muted">Not yet</span>`} <button class="small" id="subnow">Subscribe now</button></div>
+    <div>Token refresh</div><div>${(s.api || "").includes("Unified") ? `<span class="muted">Not needed — Unified Login tokens don't expire</span>` : tr ? (tr.ok ? `Refreshed ${esc(ago(tr.at))} · valid until ${esc(new Date(tr.expires_at).toLocaleDateString())}` : `Last refresh attempt ${esc(ago(tr.at))} didn't work (a new token can only be refreshed once it is 24h old)`) : `<span class="muted">Not refreshed yet — the cron refreshes the 60-day token weekly</span>`}</div>
     <div>Last cron run</div><div>${s.last_cron ? esc(ago(s.last_cron.at)) + " · " + Object.entries(s.last_cron.report).map(([k, v]) => esc(k + ": " + v)).join(" · ") : `<span class="muted">Not yet</span>`}</div>`;
 }
 
@@ -429,6 +431,7 @@ $("#form").addEventListener("submit", save);
 ["#f_opening_enabled", "#f_follow_check", "#f_reply_enabled"].forEach((s) => $(s).addEventListener("change", syncToggles));
 ["#f_opening_button", "#f_follow_button"].forEach((s) => $(s).addEventListener("input", counters));
 $("#actfilter").onchange = () => loadActivity().catch((e) => toast(e.message));
+document.addEventListener("click", async (e) => { if (e.target.id !== "subnow") return; try { await api("/api/dms/subscribe", { method: "POST" }); toast("Subscribed"); } catch (er) { toast(er.message); } loadSetup(); });
 $("#runcron").onclick = async () => { try { const j = await api("/api/dms/cron", { method: "POST" }); toast("Cron: " + Object.values(j.report).join(", ")); refresh(); } catch (e) { toast(e.message); } };
 refresh();
 setInterval(() => { if (document.visibilityState === "visible" && !$("#dlg").open) refresh(); }, 60000);

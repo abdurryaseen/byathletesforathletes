@@ -40,8 +40,18 @@ async function upkeep(ctx: Ctx, ig: IG) {
     await ctx.kvSet("pruned_day", today);
   }
 
+  // Make sure Meta delivers webhooks for the account (once per token).
+  if (!ctx.dry && ctx.env.IG_TOKEN) {
+    const fp = await fingerprint(ctx.env.IG_TOKEN);
+    const sub = JSON.parse((await ctx.kvGet("webhook_sub")) || "{}") as { from?: string; ok?: boolean; at?: number };
+    if (sub.from !== fp || (!sub.ok && now - (sub.at ?? 0) > HOUR)) {
+      const r = await ig.subscribeWebhooks();
+      await ctx.kvSet("webhook_sub", JSON.stringify({ from: fp, ok: r.ok, at: now, error: r.error?.message }));
+    }
+  }
+
   // Keep the 60-day Instagram token alive: refresh weekly, store it encrypted with a key derived from APP_SECRET.
-  if (ctx.dry || !ctx.env.IG_TOKEN || !ctx.env.APP_SECRET) return;
+  if (ctx.dry || ig.unified || !ctx.env.IG_TOKEN || !ctx.env.APP_SECRET) return; // Unified Login tokens don't expire
   const state = JSON.parse((await ctx.kvGet("token_refresh")) || "{}") as { at?: number; ok?: boolean; expires_at?: number; from?: string };
   const from = await fingerprint(ctx.env.IG_TOKEN);
   const due = state.from !== from || !state.at || (state.ok ? now - state.at > 7 * DAY : now - state.at > DAY);

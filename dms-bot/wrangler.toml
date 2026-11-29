@@ -23,7 +23,11 @@ fallthrough = true
 
 [vars]
 DMS_DRY_RUN = "0"
-GRAPH_VERSION = "v24.0"
+GRAPH_VERSION = "v27.0"
+# New Meta apps must use "unified" (Unified Login, graph.facebook.com). "instagram" = Instagram Login (graph.instagram.com).
+IG_API = "unified"
+# Optional: the Instagram account ID to use if the token covers more than one account.
+IG_ACCOUNT_ID = ""
 PRIVATE_REPLY_HOURLY_LIMIT = "750"
 OWNER_NAME = "@abdurryaseen"
 # Shown on the privacy & data-deletion pages (an email address or URL). Leave empty to say "DM us on Instagram".

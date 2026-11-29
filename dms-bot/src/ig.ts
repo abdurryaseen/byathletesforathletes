@@ -77,7 +77,22 @@ export class IG {
   constructor(private ctx: Ctx) {}
 
   private get base() {
-    return `https://graph.instagram.com/${this.ctx.env.GRAPH_VERSION || "v24.0"}`;
+    return this.unified
+      ? `https://graph.facebook.com/${this.ctx.env.GRAPH_VERSION || "v27.0"}`
+      : `https://graph.instagram.com/${this.ctx.env.GRAPH_VERSION || "v27.0"}`;
+  }
+
+  /** Unified Login (new apps): graph.facebook.com + a system-user token + the IG account ID in paths. */
+  get unified(): boolean {
+    return (this.ctx.env.IG_API || "unified").toLowerCase() !== "instagram";
+  }
+
+  /** The node messages/media are sent from: the IG account ID (Unified Login) or /me (Instagram Login). */
+  private async acct(): Promise<string> {
+    if (!this.unified) return "/me";
+    const me = await this.me();
+    if (!me) throw new Error("Couldn't find your Instagram account ID (check IG_TOKEN)");
+    return `/${me.user_id}`;
   }
 
   async token(): Promise<string> {
@@ -158,10 +173,21 @@ export class IG {
     if (this.ctx.dry) return { user_id: "sim_me", username: "my_account", id: "sim_me_scoped" };
     const cached = await this.ctx.kvGet("me");
     if (cached) return JSON.parse(cached);
-    const r = await this.call<{ user_id: string; username: string; id: string }>("GET", "/me", { fields: "user_id,username" });
-    if (!r.ok || !r.data) return null;
-    await this.ctx.kvSet("me", JSON.stringify(r.data));
-    return r.data;
+    let me: { user_id: string; username: string; id?: string } | null = null;
+    if (this.unified) {
+      // With a system-user token, /me is the system user; the shared IG accounts are listed here.
+      const r = await this.call<{ data: { id: string; username: string }[] }>("GET", "/me/assigned_instagram_accounts", { fields: "id,username" });
+      const list = r.ok ? (r.data?.data ?? []) : [];
+      const want = (this.ctx.env.IG_ACCOUNT_ID || "").trim();
+      const a = list.find((x) => x.id === want) ?? list[0];
+      if (a) me = { user_id: a.id, username: a.username, id: a.id };
+    } else {
+      const r = await this.call<{ user_id: string; username: string; id: string }>("GET", "/me", { fields: "user_id,username" });
+      if (r.ok && r.data) me = r.data;
+    }
+    if (!me) return null;
+    await this.ctx.kvSet("me", JSON.stringify(me));
+    return me;
   }
 
   // ---------- sending ----------
@@ -174,13 +200,13 @@ export class IG {
     this.ctx.privateReplies++;
     const body = { recipient: { comment_id: commentId }, message };
     if (this.ctx.dry) return this.drySend("private_reply", `comment:${commentId}`, message, "attachment" in message);
-    return this.call("POST", "/me/messages", {}, body);
+    return this.call("POST", `${await this.acct()}/messages`, {}, body);
   }
 
   async sendDM(userId: string, message: Message): Promise<IgResult> {
     const body = { recipient: { id: userId }, message };
     if (this.ctx.dry) return this.drySend("dm", `user:${userId}`, message, "attachment" in message);
-    return this.call("POST", "/me/messages", {}, body);
+    return this.call("POST", `${await this.acct()}/messages`, {}, body);
   }
 
   // ---------- reading ----------
@@ -201,7 +227,7 @@ export class IG {
       this.ctx.igCalls++;
       return this.dryFixture<MediaItem[]>("media", []);
     }
-    const r = await this.call<{ data: MediaItem[] }>("GET", "/me/media", {
+    const r = await this.call<{ data: MediaItem[] }>("GET", `${await this.acct()}/media`, {
       fields: "id,caption,timestamp,permalink,media_product_type",
       limit: String(limit),
     });
@@ -230,9 +256,16 @@ export class IG {
     return r.ok ? (r.data?.data ?? []) : null;
   }
 
+  /** Unified Login: turn on webhook delivery for the account (POST /<ig-id>/subscribed_apps). */
+  async subscribeWebhooks(fields = "comments,messages,messaging_postbacks"): Promise<IgResult> {
+    if (this.ctx.dry) return { ok: true, data: { success: true } };
+    const node = this.unified ? await this.acct() : "/me";
+    return this.call("POST", `${node}/subscribed_apps`, { subscribed_fields: fields });
+  }
+
   /** Long-lived tokens last 60 days; refreshing gives a fresh 60 days. */
   async refreshToken(): Promise<{ access_token: string; expires_in: number } | null> {
-    if (this.ctx.dry) return null;
+    if (this.ctx.dry || this.unified) return null; // Unified Login system-user tokens don't expire
     if (this.ctx.igBudget <= 0) return null;
     this.ctx.igBudget--;
     this.ctx.igCalls++;

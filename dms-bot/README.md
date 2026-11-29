@@ -88,20 +88,15 @@ npx wrangler secret put APP_SECRET
 
 ### 3. Meta: connect Instagram, token and webhooks
 
-Go to your app → **Instagram → API setup with Instagram login**.
+New Meta apps use **API setup with Unified login** (Meta removed "API setup with Instagram login" for new apps). It is still Meta's official Instagram API; the bot talks to `graph.facebook.com` with your Instagram account ID (`IG_API = "unified"` in `wrangler.toml`; older apps can set `"instagram"`).
 
-1. **Generate access tokens → Add account**: log in with your Instagram account and allow everything. Click **Generate token** next to it and copy the token. It's a 60-day token; the bot refreshes it every week by itself.
+App → **Use cases** → **Manage messaging & content on Instagram** → **Customize** → **API setup with Unified login**:
 
-```bash
-npx wrangler secret put IG_TOKEN
-```
+1. **Configure your app** → **Create new configuration** → **Use this configuration**. Redirect URL: `https://<your worker>/auth/callback` → **Save**.
+2. **Generate access tokens** → **Add account** → invite your Instagram account as an **Instagram Tester**, then accept it on instagram.com: **Settings → Website permissions → Apps and websites → Tester Invites**. Back in Meta, **Generate token** and copy it (shown once; it doesn't expire). Save it as the Worker secret `IG_TOKEN` (Cloudflare dashboard → Workers & Pages → ig-dms → Settings → Variables and Secrets → Add → Secret).
+3. **Configure webhooks**: paste the Callback URL and Verify token from the dashboard's Setup panel → **Verify and save**, and subscribe to `comments`, `messages` and `messaging_postbacks`. The bot then subscribes your account itself (`/subscribed_apps`); the Setup panel shows "Account subscribed", with a **Subscribe now** button.
 
-2. Open your dashboard at `https://ig-dms.<you>.workers.dev/dashboard` (any username + your password). The **Setup** panel shows a **Callback URL** and a **Verify token**.
-3. Back in Meta, **Configure webhooks**: paste the Callback URL and Verify token → **Verify and save**. Then subscribe to these fields:
-   - `comments`
-   - `messages`
-   - `messaging_postbacks`
-4. Next to your account, switch **Webhook subscription** on.
+Meta notes a temporary limitation: if the Instagram account is shared without its linked Facebook Page, `messages`/`messaging_postbacks` webhooks may not arrive (comments still do). If button taps never show up, either include the linked Facebook Page when you connect (a configuration with `pages_show_list`), or use `--direct` automations, which only need the comments webhook.
 
 ### 4. Meta: privacy policy, data deletion, go Live
 

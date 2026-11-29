@@ -9,6 +9,8 @@ export interface Env {
   VERIFY_TOKEN?: string;
   DMS_DRY_RUN?: string;
   GRAPH_VERSION?: string;
+  IG_API?: string; // "unified" (default, new Meta apps) or "instagram" (Instagram Login, older apps)
+  IG_ACCOUNT_ID?: string; // optional: which shared Instagram account to use
   PRIVATE_REPLY_HOURLY_LIMIT?: string;
   OWNER_NAME?: string;
   OWNER_CONTACT?: string;
