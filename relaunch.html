@@ -91,6 +91,15 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"+";color:var(--green);font-size:22px;line-height:1}
 details[open] summary::after{content:"\2212"}
 details p{color:var(--muted);margin:12px 0 0}
+.offers{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;align-items:start;margin-top:40px}
+.offer{display:block;text-decoration:none;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#000;transition:border-color .15s,transform .15s}
+.offer:hover{border-color:rgba(34,197,94,.6);transform:translateY(-2px)}
+.offer img{width:100%;height:auto}
+.offer figcaption{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:var(--panel)}
+.offer figcaption span{color:var(--green)}
+.subhead{margin-top:56px;text-align:center}
+.subhead h3{font-size:22px}
+.subhead p{color:var(--muted);margin:8px 0 0}
 .final{text-align:center;background:radial-gradient(60% 80% at 50% 100%,rgba(34,197,94,.16),transparent 70%)}
 footer{border-top:1px solid var(--line);padding:40px 0;text-align:center;font-size:12px;color:rgba(255,255,255,.45)}
 footer p{margin:0 auto 12px;max-width:720px}
@@ -173,6 +182,36 @@ footer a:hover{color:#fff}
         <p>Then I tore my ACL in college. Then I tore it again. <strong>I came back both times.</strong> My faith and discipline got me through it.</p>
         <p>By Athletes For Athletes is the plan I wish every overlooked player had. Your athlete doesn't have to figure this out alone.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- OFFERS -->
+<section id="offers">
+  <div class="wrap">
+    <div class="center">
+      <p class="eyebrow">The receipts</p>
+      <h2>Not fast enough?<br/><span class="g">The offers say otherwise.</span></h2>
+      <p class="lead">From my first Division I offer in 9th grade to the Big Ten, recruiting reporters covered it as it happened.</p>
+    </div>
+    <div class="offers">
+      <a class="offer" href="https://x.com/AllenTrieu/status/870981753258770432" target="_blank" rel="noopener"><figure style="margin:0"><img src="assets/offers/toledo-2017.jpg" alt="Allen Trieu tweet, June 3, 2017: Toledo offered Walled Lake Western 2020 WR Abdur-Rahmaan Yaseen, his first offer" loading="lazy" width="595" height="204"/><figcaption>Toledo <span>Jun 2017 · 9th grade</span></figcaption></figure></a>
+      <a class="offer" href="https://x.com/AllenTrieu/status/955882557215858689" target="_blank" rel="noopener"><figure style="margin:0"><img src="assets/offers/iowa-state-2018.jpg" alt="Allen Trieu tweet, January 23, 2018: Iowa State offer for the 2020 WR at Walled Lake Western" loading="lazy" width="595" height="204"/><figcaption>Iowa State <span>Jan 2018</span></figcaption></figure></a>
+      <a class="offer" href="https://x.com/JoshHelmholdt/status/956240811351511041" target="_blank" rel="noopener"><figure style="margin:0"><img src="assets/offers/indiana-2018.jpg" alt="Josh Helmholdt tweet, January 24, 2018: Indiana is the 2nd Power 5 offer in as many days for Abdur-Rahmaan Yaseen" loading="lazy" width="595" height="661"/><figcaption>Indiana <span>Jan 2018</span></figcaption></figure></a>
+      <a class="offer" href="https://x.com/CStevensMN/status/956245386234138627" target="_blank" rel="noopener"><figure style="margin:0"><img src="assets/offers/minnesota-2018.jpg" alt="Connor Stevens tweet, January 24, 2018: Minnesota extends an offer to Abdur-Rahmaan Yaseen, his second Big Ten offer" loading="lazy" width="595" height="539"/><figcaption>Minnesota <span>Jan 2018</span></figcaption></figure></a>
+      <a class="offer" href="https://x.com/BlairASanderson/status/964942310076231681" target="_blank" rel="noopener"><figure style="margin:0"><img src="assets/offers/iowa-2018.jpg" alt="Blair Sanderson tweet, February 17, 2018: Hawkeyes offer Class of 2020 WR Abdur-Rahmaan Yaseen" loading="lazy" width="595" height="201"/><figcaption>Iowa <span>Feb 2018</span></figcaption></figure></a>
+      <a class="offer" href="https://x.com/BCEagleInsiders/status/994717581092294657" target="_blank" rel="noopener"><figure style="margin:0"><img src="assets/offers/boston-college-2018.jpg" alt="BostonCollegeInsider tweet, May 10, 2018: Boston College has offered 2020 3-star WR Abdur-Rahmaan Yaseen" loading="lazy" width="595" height="227"/><figcaption>Boston College <span>May 2018</span></figcaption></figure></a>
+      <a class="offer" href="https://x.com/JoshHelmholdt/status/1005133886844817408" target="_blank" rel="noopener"><figure style="margin:0"><img src="assets/offers/rutgers-2018.jpg" alt="Josh Helmholdt tweet, June 8, 2018: Rutgers is the newest offer for high 3-star 2020 WR Abdur-Rahmaan Yaseen" loading="lazy" width="595" height="635"/><figcaption>Rutgers <span>Jun 2018</span></figcaption></figure></a>
+      <a class="offer" href="https://x.com/khalidiyaseen/status/1190783685257244672" target="_blank" rel="noopener"><figure style="margin:0"><img src="assets/offers/michigan-state-2019.jpg" alt="Tweet, November 2, 2019: Abdur-Rahmaan Yaseen was blessed to receive an offer from Michigan State University" loading="lazy" width="595" height="583"/><figcaption>Michigan State <span>Nov 2019</span></figcaption></figure></a>
+    </div>
+    <div class="subhead">
+      <h3>And again in college</h3>
+      <p>Two ACL tears later, I entered the transfer portal and the offers came again.</p>
+    </div>
+    <div class="offers" style="margin-top:28px">
+      <a class="offer" href="https://x.com/abdurryaseen/status/1731888663963762708" target="_blank" rel="noopener"><figure style="margin:0"><img src="assets/offers/usf-2023.jpg" alt="Abdur-Rahmaan Yaseen tweet, December 4, 2023: Grateful to have received an offer from the University of South Florida" loading="lazy" width="595" height="631"/><figcaption>South Florida <span>Dec 2023</span></figcaption></figure></a>
+      <a class="offer" href="https://x.com/abdurryaseen/status/1732514936486498354" target="_blank" rel="noopener"><figure style="margin:0"><img src="assets/offers/pitt-2023.jpg" alt="Abdur-Rahmaan Yaseen tweet, December 6, 2023: Grateful to receive an offer from the University of Pittsburgh" loading="lazy" width="595" height="481"/><figcaption>Pittsburgh <span>Dec 2023</span></figcaption></figure></a>
+      <a class="offer" href="https://x.com/abdurryaseen/status/1903194766029811973" target="_blank" rel="noopener"><figure style="margin:0"><img src="assets/offers/akron-2025.jpg" alt="Abdur-Rahmaan Yaseen tweet, March 21, 2025: University of Akron offered" loading="lazy" width="595" height="479"/><figcaption>Akron <span>Mar 2025</span></figcaption></figure></a>
     </div>
   </div>
 </section>
